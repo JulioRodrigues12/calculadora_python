@@ -1,7 +1,7 @@
 # app/routers/usuarios.py
 from fastapi import APIRouter, Depends, HTTPException
 from ..models import UsuarioLogin, UsuarioCadastro
-from ..auth import get_usuario, gerar_hash, autenticar_usuario, criar_token, get_usuario_atual
+from ..auth import get_usuario, gerar_hash, autenticar_usuario, criar_token, get_usuario_atual,listar_usuarios,deletar_usuario
 from ..database import usuarios
 from ..config import ACCESS_TOKEN_EXPIRE_MINUTES
 from datetime import timedelta
@@ -52,3 +52,13 @@ def logar(usuario: UsuarioLogin):
     )
 
     return {"token": access_token, "expires": timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)} 
+
+@router.get("/listarusuarios")
+def listar_usuarios(usuario=Depends(get_usuario_atual)):
+    lista = list(usuarios.find({}, {"_id": 0, "password": 0}))  
+    return {"mensagem": "Lista de usuários", "lista": lista}
+
+
+@router.delete("/deletar/{user_id}")
+def deletar_usuario(user_id: str, usuario=Depends(get_usuario_atual)):
+    return deletar_usuario(user_id)

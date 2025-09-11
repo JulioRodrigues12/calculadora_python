@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from .config import SECRET_KEY, ALGORITHM
 from jose import jwt, JWTError
 from fastapi import HTTPException
+from bson import ObjectId
 
 
 pwd_context = CryptContext(schemes=['bcrypt'], deprecated="auto")
@@ -56,3 +57,19 @@ async def get_usuario_atual(token: str):
         raise credenciais_exception
 
     return usuario
+
+def listar_usuarios(username:str):
+    return usuarios.find({"username":username})
+
+def deletar_usuario(user_id: str):
+    try:
+        object_id = ObjectId(user_id)
+    except:
+        raise HTTPException(status_code=400, detail="ID inválido")
+
+    userData = usuarios.find_one({"_id": object_id})
+    if not userData:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    usuarios.delete_one({"_id": object_id})
+    return {"mensagem": f"Usuário com id '{user_id}' deletado com sucesso!"}
