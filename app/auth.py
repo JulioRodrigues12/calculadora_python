@@ -73,3 +73,28 @@ def deletar_usuario(user_id: str):
 
     usuarios.delete_one({"_id": object_id})
     return {"mensagem": f"Usuário com id '{user_id}' deletado com sucesso!"}
+
+
+def atualizar_usuario(user_id: str, dados_novos: dict):
+    try:
+        object_id = ObjectId(user_id)
+    except:
+        raise HTTPException(status_code=400, detail="ID inválido")
+
+    usuario_existente = usuarios.find_one({"_id": object_id})
+    if not usuario_existente:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    atualizacoes = {}
+
+    for key, value in dados_novos.items():
+        if key == "username":
+            continue
+        if key == "password":
+            value = gerar_hash(value)
+        atualizacoes[key] = value
+
+    if atualizacoes:
+        usuarios.update_one({"_id": object_id}, {"$set": atualizacoes})
+
+    return {"mensagem": f"Usuário com id '{user_id}' atualizado com sucesso!"}

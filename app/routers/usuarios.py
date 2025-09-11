@@ -1,11 +1,12 @@
 # app/routers/usuarios.py
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Body
 from ..models import UsuarioLogin, UsuarioCadastro
-from ..auth import get_usuario, gerar_hash, autenticar_usuario, criar_token, get_usuario_atual,listar_usuarios,deletar_usuario
+from ..auth import get_usuario, gerar_hash, autenticar_usuario, criar_token, get_usuario_atual,listar_usuarios,deletar_usuario,atualizar_usuario
 from ..database import usuarios
 from ..config import ACCESS_TOKEN_EXPIRE_MINUTES
 from datetime import timedelta
 from ..viacep import buscar_cep
+
 
 
 router = APIRouter(prefix="/usuarios", tags=["Usuários"])
@@ -62,3 +63,11 @@ def listar_usuarios(usuario=Depends(get_usuario_atual)):
 @router.delete("/deletar/{user_id}")
 def deletar_usuario(user_id: str, usuario=Depends(get_usuario_atual)):
     return deletar_usuario(user_id)
+
+@router.put("/atualizar/{user_id}")
+def atualizar_usuario(
+    user_id: str, 
+    dados_novos: dict = Body(...), 
+    usuario=Depends(get_usuario_atual)
+):
+    return atualizar_usuario(user_id, dados_novos)
